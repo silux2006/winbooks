@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Book - Winbooks UG</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <!-- NAV BAR SECTION -->
+    <header class="navbar">
+        <div class="logo">Winbooks UG</div>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="upload.html" class="active">Upload</a>
+            <a href="#">Library</a>
+            <a href="#">Contact</a>
+        </nav>
+        <button class="menu-toggle" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- UPLOAD FORM SECTION -->
+    <main class="container form-page">
+        <h2 class="section-title">Contribute a Book</h2>
+        <form id="uploadForm" class="upload-form">
+            <div class="form-group">
+                <label for="bookTitle">Book Title*</label>
+                <input type="text" id="bookTitle" required>
+            </div>
+            <div class="form-group">
+                <label for="bookAuthor">Author Name*</label>
+                <input type="text" id="bookAuthor" required>
+            </div>
+            <div class="form-group">
+                <label for="bookCategory">Category*</label>
+                <select id="bookCategory" required>
+                    <option value="" disabled selected>Select Category</option>
+                    <option value="Fiction">Fiction</option>
+                    <option value="Science">Science</option>
+                    <option value="Education">Education</option>
+                    <option value="History">History</option>
+                    <option value="Technology">Technology</option>
+                    <option value="Business">Business</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="driveLink">Google Drive Link (Download Link)*</label>
+                <input type="url" id="driveLink" required placeholder="e.g., https://drive.google.com/d/...">
+            </div>
+            <div class="form-group">
+                <label for="coverURL">Book Cover URL (Optional)</label>
+                <input type="url" id="coverURL" placeholder="e.g., https://example.com/cover.jpg">
+            </div>
+            
+            <button type="submit" class="submit-btn">Submit Book</button>
+            <p class="required-note">* Required fields</p>
+            <p id="submissionMessage" style="text-align: center; margin-top: 15px; font-weight: bold; display: none;"></p>
+        </form>
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <span id="currentYear"></span> Winbooks UG. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Firebase SDKs are required to use the global firebase object -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <!-- Form Submission Script (Writes data to Firestore) -->
+    <script>
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // The confirmed configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyD_-TwXZL8VLMIce_NDYZfw7YOtfBDOWZM",
+            authDomain: "higz-326a5.firebaseapp.com",
+            projectId: "higz-326a5",
+            storageBucket: "higz-326a5.firebasestorage.app",
+            messagingSenderId: "41734577103",
+            appId: "1:41734577103:web:376ee5b71ce523362f50ba"
+        };
+        
+        // Initialize Firebase App here as well, so upload.html can function independently
+        if (typeof firebase !== 'undefined') {
+            firebase.initializeApp(firebaseConfig);
+        } else {
+            console.error("Firebase SDK not available on upload page.");
+        }
+
+        const BOOKS_COLLECTION = 'books'; 
+        const form = document.getElementById('uploadForm');
+        const message = document.getElementById('submissionMessage');
+        
+        form.addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            if (typeof firebase === 'undefined' || !firebase.firestore) {
+                message.textContent = "Error: Database connection failed.";
+                message.style.color = 'red';
+                message.style.display = 'block';
+                return;
+            }
+            
+            message.style.color = 'gray';
+            message.textContent = 'Submitting book... Please wait.';
+            message.style.display = 'block';
+
+            // 1. Collect form data
+            const newBook = {
+                title: document.getElementById('bookTitle').value,
+                author: document.getElementById('bookAuthor').value,
+                category: document.getElementById('bookCategory').value,
+                downloadLink: document.getElementById('driveLink').value,
+                coverUrl: document.getElementById('coverURL').value || '',
+                // Add server timestamp for sorting on the homepage
+                createdAt: firebase.firestore.FieldValue.serverTimestamp() 
+            };
+
+            try {
+                // 2. Save the document to Firestore
+                const db = firebase.firestore();
+                await db.collection(BOOKS_COLLECTION).add(newBook);
+
+                // 3. User feedback and redirect
+                message.textContent = 'Book submitted successfully! Redirecting to Home...';
+                message.style.color = 'green';
+                form.reset();
+                
+                // Redirect to index.html after a short delay
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error("Error writing document: ", error);
+                message.textContent = 'Submission Failed! Please check your network or Firebase rules.';
+                message.style.color = 'red';
+            }
+        });
+    </script>
+</body>
+</html>

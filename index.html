@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winbooks UG - Empowering Readers, Inspiring Minds</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+    <!-- NAV BAR SECTION -->
+    <header class="navbar">
+        <div class="logo">Winbooks UG</div>
+        <nav>
+            <a href="index.html" class="active">Home</a>
+            <a href="upload.html">Upload</a>
+            <a href="#">Library</a>
+            <a href="#">Contact</a>
+        </nav>
+        <button class="menu-toggle" aria-label="Toggle navigation">
+            <i class="fas fa-bars"></i>
+        </button>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+        <h1>Empowering Readers, Inspiring Minds</h1>
+        <p>Discover a world of knowledge at your fingertips.</p>
+        <div class="search-container">
+            <input type="text" id="bookSearch" placeholder="Search by Title, Author, or Category...">
+            <button><i class="fas fa-search"></i> Search</button>
+        </div>
+    </section>
+
+    <!-- FEATURED BOOKS SECTION -->
+    <main class="container">
+        <h2 class="section-title">Featured Books</h2>
+        <section class="book-grid" id="bookGrid"></section>
+    </main>
+
+    <!-- FOOTER SECTION -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <span id="currentYear"></span> Winbooks UG. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Firebase SDKs (Required for Firestore communication) -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <!-- Custom JavaScript (Handles data fetching and rendering) -->
+    <script src="js/main.js"></script>
+    
+    <script>
+        // Set current year in footer
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Mobile menu toggle logic
+        const menuToggle = document.querySelector('.menu-toggle');
+        const nav = document.querySelector('.navbar nav');
+        if (menuToggle && nav) {
+            menuToggle.addEventListener('click', () => {
+                nav.classList.toggle('is-open');
+            });
+        }
+    </script>
+</body>
+</html>
